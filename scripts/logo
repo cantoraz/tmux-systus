@@ -1,0 +1,91 @@
+#!/usr/bin/env -S sh -e
+#
+# logo: get the os/distro logo icon (from Nerd Font)
+#
+# Author: Cantoraz Chou <cantoraz@gmail.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or (at
+# your option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+__logo() {
+  local distro="${TMUX_SYSTUS__DISTRO,,}"
+  if [ -z "$distro" ]; then
+    local current_dir
+    current_dir="$(dirname "$0")"
+    distro=$(. "${current_dir}/include/util" && get_distro && echo "${_RET,,}")
+  fi
+
+  local logo
+  case "$distro" in
+  *alpine*)
+    logo=' '
+    ;;
+  *arch*)
+    logo=' '
+    ;;
+  *centos*)
+    logo=' '
+    ;;
+  *debian*)
+    logo=' '
+    ;;
+  *fedora*)
+    logo=' '
+    ;;
+  *gentoo*)
+    logo=' '
+    ;;
+  *mac* | *darwin*)
+    logo=' '
+    ;;
+  *mandriva*)
+    logo=' '
+    ;;
+  *manjaro*)
+    logo=' '
+    ;;
+  *mint*)
+    logo=' '
+    ;;
+  *raspbian*)
+    logo=' '
+    ;;
+  *red*hat* | *rhel*)
+    logo=' '
+    ;;
+  *slackware*)
+    logo=' '
+    ;;
+  *suse*)
+    logo=' '
+    ;;
+  *ubuntu*)
+    logo=' '
+    ;;
+  *)
+    logo=' '
+    ;;
+  esac
+  printf '%s' "$logo"
+}
+
+main() {
+  __logo
+}
+main "$@"
+
+# Local Variables:
+# mode: sh
+# sh-basic-offset: 2
+# End:
+# vim: ft=sh ts=2 sts=2 sw=2 et

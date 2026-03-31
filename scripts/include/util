@@ -1,0 +1,64 @@
+#!/usr/bin/env -S sh -e
+#
+# Author: Cantoraz Chou <cantoraz@gmail.com>
+#
+# This file is part of tmux-systus.
+#
+# tmux-systus is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by the
+# Free Software Foundation, either version 3 of the License, or (at your
+# option) any later version.
+#
+# tmux-systus is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with tmux-systus. If not, see <https://www.gnu.org/licenses/>.
+
+get_distro() {
+  local distro
+  if [ -r '/etc/os-release' ]; then
+    # /etc/os-release should be used in preference to *slow* lsb_release
+    distro=$(. /etc/os-release && echo "$NAME")
+    # assume first field is what we want
+    distro="${distro%% *}"
+  elif [ -r '/etc/issue' ]; then
+    # next try to use /etc/issue
+    local issue
+    # shellcheck disable=SC2162
+    IFS='' read issue </etc/issue
+    case "$issue" in
+    Ubuntu*)
+      distro='Ubuntu'
+      ;;
+    Debian*)
+      distro='Debian'
+      ;;
+    Red\ Hat\ Enterprise*)
+      distro='RHEL'
+      ;;
+    *)
+      # assume first field is what we want
+      distro="${issue%% *}"
+      ;;
+    esac
+  elif command -v lsb_release &>/dev/null; then
+    # use lsb_release if needed
+    distro=$(lsb_release -si)
+  elif command -v sw_vers &>/dev/null; then
+    # perhaps macOS
+    distro="$(sw_vers -productName)"
+  elif command -v uname &>/dev/null; then
+    # finally try to use the kernel name
+    distro="$(uname -s)"
+  fi
+  _RET="$distro"
+}
+
+# Local Variables:
+# mode: sh
+# sh-basic-offset: 2
+# End:
+# vim: ft=sh ts=2 sts=2 sw=2 et

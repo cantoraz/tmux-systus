@@ -1,0 +1,61 @@
+#!/usr/bin/env -S sh -e
+#
+# release: grab the os/distro release version
+#
+# Author: Cantoraz Chou <cantoraz@gmail.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or (at
+# your option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+__get_release() {
+  local release
+  if [ -r '/etc/os-release' ]; then
+    # /etc/os-release should be used in preference to *slow* lsb_release
+    release=$(. /etc/os-release && echo "$VERSION_ID")
+  elif [ -r '/etc/issue' ]; then
+    # next try /etc/issue for Ubuntu/Debian
+    local issue
+    # shellcheck disable=SC2162
+    read issue </etc/issue
+    case "$issue" in
+    Ubuntu*)
+      set -- "$issue"
+      release="$2"
+      ;;
+    Debian*)
+      local ver
+      # shellcheck disable=SC2162
+      read ver </etc/debian_version
+      release="$ver"
+      ;;
+    esac
+  elif command -v lsb_release &>/dev/null; then
+    # use lsb_release if needed
+    release=$(lsb_release -sr)
+  elif command -v sw_vers &>/dev/null; then
+    # perhaps macOS
+    release="$(sw_vers -productVersion)"
+  fi
+  printf '%s' "$release"
+}
+
+main() {
+  __get_release
+}
+main "$@"
+
+# Local Variables:
+# mode: sh
+# sh-basic-offset: 2
+# End:
+# vim: ft=sh ts=2 sts=2 sw=2 et

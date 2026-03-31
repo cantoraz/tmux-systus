@@ -1,0 +1,58 @@
+#!/usr/bin/env -S sh -e
+#
+# uptime: report condensed uptime of the machine
+#
+# Author: Cantoraz Chou <cantoraz@gmail.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or (at
+# your option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+__uptime() {
+  local running idle str
+  if [ -r /proc/uptime ]; then
+    # shellcheck disable=SC2034
+    read -r running idle </proc/uptime
+    running=${running%.*}
+  elif [ -x /usr/sbin/sysctl ]; then
+    # support macOS
+    local boottime
+    boottime=$(/usr/sbin/sysctl -n kern.boottime | cut -f4 -d' ' | cut -d',' -f1)
+    running=$(($(date +%s) - boottime))
+  fi
+  if [ "$running" ]; then
+    if [ "$running" -gt 86400 ]; then # more the one day: ?d?h
+      str="$((running / 86400))d$(((running % 86400) / 3600))h"
+    elif [ "$running" -gt 3600 ]; then # more than one hour: ?h?m
+      str="$((running / 3600))h$(((running % 3600) / 60))m"
+    elif [ "$running" -gt 60 ]; then # more than one minute: ?m
+      str="$((running / 60))m"
+    else # less than 1 minute: ?s
+      str="${running}s"
+    fi
+  else
+    # last ditch
+    str=$(uptime | sed -e 's/.* up *//; s/ *days, */d/; s/:/h/; s/,.*/m/')
+  fi
+  printf '%s' "$str"
+}
+
+main() {
+  __uptime
+}
+main "$@"
+
+# Local Variables:
+# mode: sh
+# sh-basic-offset: 2
+# End:
+# vim: ft=sh ts=2 sts=2 sw=2 et
